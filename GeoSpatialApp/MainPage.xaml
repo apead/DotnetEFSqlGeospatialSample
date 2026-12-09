@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:maps="http://schemas.microsoft.com/dotnet/2021/maui/maps"
+             xmlns:vm="clr-namespace:GeoSpatialApp.Core.ViewModels;assembly=GeoSpatialApp.Core"
+             x:Class="GeoSpatialApp.MainPage"
+             x:DataType="vm:NearbyViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#F5F3FA, Dark=#15121D}">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <VerticalStackLayout Padding="20,12" Spacing="2">
+            <Label Text="Nearby Places" FontSize="26" FontAttributes="Bold"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <Label Text="{Binding CenterDescription, StringFormat='Search center: {0}'}"
+                   FontSize="12" />
+        </VerticalStackLayout>
+
+        <Grid Grid.Row="1">
+            <maps:Map x:Name="NearbyMap"
+                      MapType="Street"
+                      IsShowingUser="False"
+                      MapClicked="OnMapClicked"
+                      SemanticProperties.Description="Nearby locations map. Tap the map to set the search center." />
+            <Border Margin="12" Padding="10,6" StrokeShape="RoundRectangle 10"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark=#24202F}"
+                    HorizontalOptions="Start" VerticalOptions="Start" InputTransparent="True">
+                <Label Text="Tap the map to search here" FontSize="12" />
+            </Border>
+            <Button Text="Use my location"
+                    Margin="12" VerticalOptions="Start" HorizontalOptions="End"
+                    Command="{Binding UseMyLocationCommand}" FontSize="12" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="#512BD4" HeightRequest="48" WidthRequest="48"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <Border Grid.Row="2" Margin="12" Padding="16" StrokeShape="RoundRectangle 20"
+                BackgroundColor="{AppThemeBinding Light=White, Dark=#24202F}" StrokeThickness="0">
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Search radius" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{Binding RadiusKm, StringFormat='{0:F1} km'}"
+                           FontSize="22" FontAttributes="Bold" TextColor="#9370ED" />
+                </Grid>
+                <Slider Minimum="1" Maximum="50" Value="{Binding RadiusKm, Mode=TwoWay}"
+                        IsEnabled="{Binding IsNotBusy}" DragCompleted="OnRadiusDragCompleted"
+                        SemanticProperties.Description="Search radius, from 1 to 50 kilometers" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="1 km" FontSize="11" />
+                    <Label Grid.Column="1" Text="50 km" FontSize="11" />
+                </Grid>
+                <Entry Text="{Binding ApiBaseUrl, Mode=TwoWay}" Placeholder="API base URL"
+                       Keyboard="Url" FontSize="12" IsEnabled="{Binding IsNotBusy}"
+                       IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                       SemanticProperties.Description="API base URL" />
+                <Button Text="Search nearby places" Command="{Binding SearchCommand}" />
+                <Label Text="{Binding StatusMessage}" FontSize="12"
+                       SemanticProperties.Description="{Binding StatusMessage}" />
+                <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}"
+                       TextColor="{AppThemeBinding Light=#B3261E, Dark=#FFB4AB}" FontSize="12" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>
